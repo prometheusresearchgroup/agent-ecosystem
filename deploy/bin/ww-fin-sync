@@ -1,0 +1,6 @@
+#!/bin/bash
+set -a
+source "/root/rhetroiluso/Wiggle Worm Media/Productivity Tools/.env"
+set +a
+curl -s -X POST http://localhost:8091/import/trading_bot \
+  -H "Authorization: Bearer $FINANCIAL_BEARER_TOKEN"

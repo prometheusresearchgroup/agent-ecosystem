@@ -1,0 +1,6 @@
+#!/bin/bash
+set -a
+source "/root/rhetroiluso/Wiggle Worm Media/Productivity Tools/.env"
+set +a
+curl -s "http://localhost:8092/render/master?deliver=email&format=pdf" \
+  -H "Authorization: Bearer $EZ_REPORT_BEARER_TOKEN"

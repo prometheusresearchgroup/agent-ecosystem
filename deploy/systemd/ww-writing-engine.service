@@ -1,0 +1,17 @@
+[Unit]
+Description=Wiggle Worm Writing Engine (port 8095)
+After=network.target ww-approval-hub.service
+Wants=ww-approval-hub.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-writing-engine
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/ww-writing-engine.log
+StandardError=append:/var/log/ww-writing-engine.log
+
+[Install]
+WantedBy=multi-user.target

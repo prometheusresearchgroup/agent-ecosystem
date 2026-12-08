@@ -1,0 +1,3 @@
+#!/bin/bash
+"/root/rhetroiluso/Wiggle Worm Media/Productivity Tools/.venv/bin/python3" \
+  "/root/rhetroiluso/Wiggle Worm Media/Productivity Tools/health_monitor.py"

@@ -1,0 +1,24 @@
+[Unit]
+Description=DengJen CIA Intelligence Aggregator (port 8102)
+After=network.target ww-approval-hub.service
+Wants=ww-approval-hub.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-cia-intel
+Restart=always
+RestartSec=10
+
+# ── Resource limits (prevent from hogging VPS) ──
+CPUQuota=40%
+MemoryMax=1280M
+MemoryHigh=1024M
+Nice=10
+
+StandardOutput=append:/var/log/ww-cia-intel.log
+StandardError=append:/var/log/ww-cia-intel.log
+
+[Install]
+WantedBy=multi-user.target

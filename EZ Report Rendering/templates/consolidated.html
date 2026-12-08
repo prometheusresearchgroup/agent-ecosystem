@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Ecosystem Health — {{ period_from }} to {{ period_to }}{% endblock %}
+
+{% block header_meta %}
+<div>Consolidated Ecosystem Report</div>
+<div>Wiggleworm Media LLC &amp; All Entities</div>
+<div>{{ period_from }} — {{ period_to }}</div>
+<div>Generated: {{ generated_at }}</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="report-title">Consolidated Ecosystem Health</h1>
+<p class="report-subtitle">All Entities &nbsp;|&nbsp; {{ period_from }} to {{ period_to }}</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Ecosystem Score</div>
+    <div class="card-value {% if ecosystem_score >= 75 %}positive{% elif ecosystem_score >= 50 %}neutral{% else %}negative{% endif %}">
+      {{ ecosystem_score }}/100
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Net Income</div>
+    <div class="card-value {% if total_ecosystem_net >= 0 %}positive{% else %}negative{% endif %}">
+      {{ total_ecosystem_net | currency }}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Status</div>
+    <div class="card-value">
+      {% if status == 'healthy' %}
+        <span class="badge badge-green">HEALTHY</span>
+      {% elif status == 'caution' %}
+        <span class="badge badge-yellow">CAUTION</span>
+      {% else %}
+        <span class="badge badge-red">CRITICAL</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if flags %}
+<div class="approval-notice" style="border-color:var(--ww-yellow);background:#fffbea">
+  <strong>Flags:</strong>
+  <ul style="margin-top:6px;padding-left:18px">
+    {% for flag in flags %}<li>{{ flag }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="section">
+  <div class="section-title">Entity Breakdown</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Entity</th>
+        <th class="num">Revenue</th>
+        <th class="num">Expenses</th>
+        <th class="num">Net Income</th>
+        <th>Health</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entity, data in entities.items() %}
+      <tr>
+        <td><span class="entity-tag">{{ entity }}</span></td>
+        <td class="num">{{ data.revenue | currency }}</td>
+        <td class="num">{{ data.expenses | currency }}</td>
+        <td class="num {% if data.net >= 0 %}positive{% else %}negative{% endif %}">
+          {{ data.net | currency }}
+        </td>
+        <td>
+          {% if data.health == 'green' %}
+            <span class="badge badge-green">HEALTHY</span>
+          {% elif data.health == 'yellow' %}
+            <span class="badge badge-yellow">CAUTION</span>
+          {% else %}
+            <span class="badge badge-red">LOSS</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>CONSOLIDATED</td>
+        <td class="num">{{ total_revenue | currency }}</td>
+        <td class="num">{{ total_expenses | currency }}</td>
+        <td class="num">{{ total_ecosystem_net | currency }}</td>
+        <td>—</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+{% if chart_b64 %}
+<div class="chart-container">
+  <img src="data:image/png;base64,{{ chart_b64 }}" alt="Ecosystem P&L Chart">
+  <div class="chart-caption">Entity Net Income Comparison</div>
+</div>
+{% endif %}
+
+{% endblock %}

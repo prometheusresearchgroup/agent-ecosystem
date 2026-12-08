@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Tax Summary — {{ entity_display }} | {{ period_from }} to {{ period_to }}{% endblock %}
+
+{% block header_meta %}
+<div>Tax Preparation Summary</div>
+<div>{{ entity_display }}</div>
+<div>{{ period_from }} — {{ period_to }} (Cash Basis)</div>
+<div>Generated: {{ generated_at }}</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="report-title">Tax Preparation Summary</h1>
+<p class="report-subtitle">{{ entity_display }} &nbsp;|&nbsp; {{ period_from }} to {{ period_to }} &nbsp;|&nbsp; Cash Basis</p>
+
+<div class="approval-notice">
+  &#9888; <strong>Preliminary Only.</strong> This is a cash-basis summary for tax preparation reference.
+  Consult a licensed CPA before filing. All figures require Jonathan's review.
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Gross Income</div>
+    <div class="card-value positive">{{ gross_income | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Deductible Expenses</div>
+    <div class="card-value negative">{{ total_deductible_expenses | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Taxable Income</div>
+    <div class="card-value {% if taxable_income >= 0 %}positive{% else %}negative{% endif %}">
+      {{ taxable_income | currency }}
+    </div>
+  </div>
+  {% if crypto_realized_gain_loss is not none %}
+  <div class="card">
+    <div class="card-label">Crypto Gain/Loss</div>
+    <div class="card-value {% if crypto_realized_gain_loss >= 0 %}positive{% else %}negative{% endif %}">
+      {{ crypto_realized_gain_loss | currency }}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-title">Income by Category</div>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      {% for cat, amount in income_by_category.items() %}
+      <tr><td>{{ cat | title }}</td><td class="num">{{ amount | currency }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:var(--ww-muted);font-style:italic">No income recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total Gross Income</td><td class="num">{{ gross_income | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">Deductible Expenses by Category</div>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      {% for cat, amount in expense_by_category.items() %}
+      <tr><td>{{ cat | title }}</td><td class="num">{{ amount | currency }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:var(--ww-muted);font-style:italic">No expenses recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total Expenses</td><td class="num">{{ total_deductible_expenses | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <table>
+    <tfoot>
+      <tr>
+        <td style="font-size:13pt">ESTIMATED TAXABLE INCOME</td>
+        <td class="num" style="font-size:13pt;color:{% if taxable_income >= 0 %}var(--ww-green){% else %}var(--ww-red){% endif %}">
+          {{ taxable_income | currency }}
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+{% endblock %}

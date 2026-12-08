@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}P&L — {{ entity_display }} | {{ period_from }} to {{ period_to }}{% endblock %}
+
+{% block header_meta %}
+<div>Profit &amp; Loss Statement</div>
+<div>{{ entity_display }}</div>
+<div>{{ period_from }} — {{ period_to }} ({{ method }})</div>
+<div>Generated: {{ generated_at }}</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="report-title">Profit &amp; Loss Statement</h1>
+<p class="report-subtitle">{{ entity_display }} &nbsp;|&nbsp; {{ period_from }} to {{ period_to }} &nbsp;|&nbsp; {{ method|capitalize }} Basis</p>
+
+<!-- Summary Cards -->
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Total Revenue</div>
+    <div class="card-value positive">{{ total_revenue | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Expenses</div>
+    <div class="card-value negative">{{ total_expenses | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Net Income</div>
+    <div class="card-value {% if net_income >= 0 %}positive{% else %}negative{% endif %}">
+      {{ net_income | currency }}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Profit Margin</div>
+    <div class="card-value {% if net_income >= 0 %}positive{% else %}negative{% endif %}">
+      {{ margin | pct }}
+    </div>
+  </div>
+</div>
+
+<!-- Revenue Section -->
+<div class="section">
+  <div class="section-title">Revenue</div>
+  <table>
+    <thead>
+      <tr><th>Account</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      {% for name, amount in revenue.items() %}
+      <tr>
+        <td>{{ name }}</td>
+        <td class="num">{{ amount | currency }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="2" style="color: var(--ww-muted); font-style: italic;">No revenue recorded for this period.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td>Total Revenue</td><td class="num">{{ total_revenue | currency }}</td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- Expenses Section -->
+<div class="section">
+  <div class="section-title">Expenses</div>
+  <table>
+    <thead>
+      <tr><th>Account</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      {% for name, amount in expenses.items() %}
+      <tr>
+        <td>{{ name }}</td>
+        <td class="num">{{ amount | currency }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="2" style="color: var(--ww-muted); font-style: italic;">No expenses recorded for this period.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td>Total Expenses</td><td class="num">{{ total_expenses | currency }}</td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- Net Income -->
+<div class="section">
+  <table>
+    <tfoot>
+      <tr>
+        <td style="font-size: 13pt;">NET INCOME</td>
+        <td class="num" style="font-size: 13pt; color: {% if net_income >= 0 %}var(--ww-green){% else %}var(--ww-red){% endif %}">
+          {{ net_income | currency }}
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- Chart -->
+{% if chart_b64 %}
+<div class="chart-container">
+  <img src="data:image/png;base64,{{ chart_b64 }}" alt="P&L Chart">
+  <div class="chart-caption">Revenue vs. Expenses — {{ period_from }} to {{ period_to }}</div>
+</div>
+{% endif %}
+
+{% endblock %}

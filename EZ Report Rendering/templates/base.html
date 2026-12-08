@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Wiggleworm Media Financial Report{% endblock %}</title>
+  <link rel="stylesheet" href="{{ css_path }}">
+</head>
+<body>
+<div class="page">
+  <!-- Header -->
+  <div class="report-header">
+    <div>
+      <div class="brand">Wiggleworm Media LLC</div>
+      <div class="brand-sub">& Subsidiaries</div>
+    </div>
+    <div class="meta">
+      {% block header_meta %}
+      <div>{{ report_title }}</div>
+      <div>Generated: {{ generated_at }}</div>
+      {% endblock %}
+    </div>
+  </div>
+
+  <!-- Approval Notice -->
+  <div class="approval-notice">
+    &#9888; <strong>Requires Jonathan's Approval</strong> — This report is auto-generated for review.
+    Do not distribute without authorization.
+  </div>
+
+  <!-- Report Content -->
+  {% block content %}{% endblock %}
+
+  <!-- Footer -->
+  <div class="report-footer">
+    <div>Wiggleworm Media LLC — Confidential & Proprietary</div>
+    <div>{% block footer_right %}Page 1{% endblock %}</div>
+  </div>
+</div>
+</body>
+</html>

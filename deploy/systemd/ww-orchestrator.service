@@ -1,0 +1,16 @@
+[Unit]
+Description=Wiggleworm Bot Orchestrator (port 8097)
+After=network.target ww-approval-hub.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-orchestrator
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/ww-orchestrator.log
+StandardError=append:/var/log/ww-orchestrator.log
+
+[Install]
+WantedBy=multi-user.target

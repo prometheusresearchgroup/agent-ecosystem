@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approval Hub — Wiggleworm Media</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; min-height: 100vh; }
+  header { background: #161b22; border-bottom: 1px solid #30363d; padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 1.2rem; font-weight: 600; color: #f0f6fc; }
+  header span { font-size: 0.8rem; color: #8b949e; }
+  #entity-tabs { display: flex; gap: 4px; padding: 12px 24px 0; background: #161b22; border-bottom: 1px solid #30363d; }
+  .tab { padding: 8px 16px; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 0.85rem; color: #8b949e; border: 1px solid transparent; border-bottom: none; }
+  .tab:hover { background: #1c2128; color: #c9d1d9; }
+  .tab.active { background: #0d1117; border-color: #30363d; color: #f0f6fc; }
+  #main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  #queue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  #queue-header h2 { font-size: 1rem; color: #f0f6fc; }
+  #refresh-btn { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  #refresh-btn:hover { background: #30363d; }
+  #queue { display: flex; flex-direction: column; gap: 12px; }
+  .proposal-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+  .proposal-card.approved { border-left: 3px solid #3fb950; }
+  .proposal-card.rejected { border-left: 3px solid #f85149; }
+  .proposal-card.revision_requested { border-left: 3px solid #d29922; }
+  .proposal-card.pending { border-left: 3px solid #388bfd; }
+  .card-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #21262d; cursor: pointer; }
+  .card-header:hover { background: #1c2128; }
+  .badge-entity { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; background: #21262d; color: #58a6ff; border: 1px solid #388bfd33; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-status { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; }
+  .badge-status.pending { background: #1f3864; color: #79c0ff; }
+  .badge-status.approved { background: #1b4332; color: #56d364; }
+  .badge-status.rejected { background: #3d1a1a; color: #ff7b72; }
+  .badge-status.revision_requested { background: #3b2e0a; color: #e3b341; }
+  .bot-name { font-weight: 600; font-size: 0.9rem; color: #f0f6fc; }
+  .output-type { font-size: 0.8rem; color: #8b949e; }
+  .ts { font-size: 0.75rem; color: #484f58; margin-left: auto; }
+  .card-body { padding: 16px; display: none; }
+  .card-body.open { display: block; }
+  .draft-label { font-size: 0.75rem; color: #8b949e; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .draft-content { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 0.82rem; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; color: #c9d1d9; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: flex-start; }
+  .comment-box { flex: 1; min-width: 200px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px; color: #c9d1d9; font-size: 0.85rem; resize: vertical; min-height: 38px; }
+  .comment-box::placeholder { color: #484f58; }
+  .btn { padding: 7px 16px; border-radius: 6px; border: 1px solid; font-size: 0.85rem; cursor: pointer; font-weight: 500; }
+  .btn-approve { background: #238636; border-color: #2ea043; color: #fff; }
+  .btn-approve:hover { background: #2ea043; }
+  .btn-reject  { background: #b62324; border-color: #f85149; color: #fff; }
+  .btn-reject:hover  { background: #da3633; }
+  .btn-revise  { background: #9e6a03; border-color: #d29922; color: #fff; }
+  .btn-revise:hover  { background: #bb8009; }
+  .reviewer-info { font-size: 0.8rem; color: #8b949e; margin-top: 10px; }
+  .reviewer-info span { color: #c9d1d9; }
+  .empty { text-align: center; padding: 48px; color: #484f58; font-size: 0.9rem; }
+  #toast { position: fixed; bottom: 24px; right: 24px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 18px; font-size: 0.85rem; color: #c9d1d9; display: none; z-index: 100; }
+  #toast.ok { border-color: #3fb950; color: #56d364; }
+  #toast.err { border-color: #f85149; color: #ff7b72; }
+  .audit-section { margin-top: 32px; }
+  .audit-section h2 { font-size: 0.9rem; color: #8b949e; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .audit-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .audit-table th { text-align: left; padding: 8px 10px; color: #8b949e; border-bottom: 1px solid #30363d; font-weight: 500; }
+  .audit-table td { padding: 7px 10px; border-bottom: 1px solid #21262d; vertical-align: top; }
+  .event-proposed { color: #79c0ff; }
+  .event-approved { color: #56d364; }
+  .event-rejected { color: #ff7b72; }
+  .event-revision_requested { color: #e3b341; }
+  .event-action_taken { color: #8957e5; }
+  .event-action_failed { color: #f85149; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Approval Hub</h1>
+  <span>Wiggleworm Media — Jonathan's Operator Console</span>
+</header>
+
+<div id="entity-tabs">
+  <div class="tab active" data-entity="">All Entities</div>
+  <div class="tab" data-entity="wiggleworm">WW Media</div>
+  <div class="tab" data-entity="dengjen">DengJen</div>
+  <div class="tab" data-entity="lizard_brain">Lizard Brain</div>
+  <div class="tab" data-entity="basement_productions">Basement</div>
+</div>
+
+<div id="main">
+  <div id="queue-header">
+    <h2 id="queue-title">Pending Proposals</h2>
+    <button id="refresh-btn" onclick="load()">↻ Refresh</button>
+  </div>
+  <div id="queue"><div class="empty">Loading...</div></div>
+
+  <div class="audit-section">
+    <h2>Recent Audit Events</h2>
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Event</th>
+          <th>Proposal ID</th>
+          <th>Actor</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody id="audit-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = '';  // same origin
+let currentEntity = '';
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentEntity = tab.dataset.entity;
+    load();
+  });
+});
+
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3500);
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString();
+}
+
+function toggleBody(id) {
+  const el = document.getElementById('body-' + id);
+  el.classList.toggle('open');
+}
+
+async function action(proposalId, endpoint, comment) {
+  const token = document.getElementById('token-input')?.value || '';
+  const headers = {'Content-Type': 'application/json'};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  try {
+    const res = await fetch(`${API}/proposal/${proposalId}/${endpoint}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({reviewed_by: 'jonathan', comment: comment || null}),
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.detail || 'Error', 'err'); return; }
+    toast(`${endpoint.charAt(0).toUpperCase() + endpoint.slice(1)} — done`, 'ok');
+    load();
+  } catch(e) { toast('Network error', 'err'); }
+}
+
+function renderCard(p) {
+  const commentId = 'comment-' + p.id;
+  const bodyId = 'body-' + p.id;
+  const isPending = p.status === 'pending';
+  const actions = isPending ? `
+    <textarea class="comment-box" id="${commentId}" placeholder="Comment (required for revision)..."></textarea>
+    <button class="btn btn-approve" onclick="action('${p.id}','approve',document.getElementById('${commentId}').value)">Approve</button>
+    <button class="btn btn-reject"  onclick="action('${p.id}','reject', document.getElementById('${commentId}').value)">Reject</button>
+    <button class="btn btn-revise"  onclick="action('${p.id}','revise', document.getElementById('${commentId}').value)">Request Revision</button>
+  ` : (p.reviewer_comment ? `<div class="reviewer-info">Reviewed by <span>${p.reviewed_by}</span> · <span>${fmtTime(p.reviewed_at)}</span><br>${p.reviewer_comment}</div>` : `<div class="reviewer-info">Reviewed by <span>${p.reviewed_by}</span> · <span>${fmtTime(p.reviewed_at)}</span></div>`);
+
+  return `
+    <div class="proposal-card ${p.status}" id="card-${p.id}">
+      <div class="card-header" onclick="toggleBody('${p.id}')">
+        <span class="badge-entity">${p.entity}</span>
+        <span class="bot-name">${p.bot_name}</span>
+        <span class="output-type">${p.output_type}</span>
+        <span class="badge-status ${p.status}">${p.status.replace('_',' ')}</span>
+        <span class="ts">${fmtTime(p.created_at)}</span>
+      </div>
+      <div class="card-body ${isPending ? 'open' : ''}" id="${bodyId}">
+        <div class="draft-label">Draft Content</div>
+        <div class="draft-content">${escHtml(p.draft_content)}</div>
+        <div class="actions">${actions}</div>
+      </div>
+    </div>`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function load() {
+  const url = currentEntity ? `${API}/queue?entity=${currentEntity}` : `${API}/queue`;
+  const token = document.getElementById('token-input')?.value || '';
+  const headers = {};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  try {
+    const [qRes, aRes] = await Promise.all([
+      fetch(url, {headers}),
+      fetch(`${API}/audit?limit=50`, {headers}),
+    ]);
+    const qData = await qRes.json();
+    const aData = await aRes.json();
+
+    const queue = document.getElementById('queue');
+    if (!qData.proposals || qData.proposals.length === 0) {
+      queue.innerHTML = '<div class="empty">No pending proposals</div>';
+    } else {
+      queue.innerHTML = qData.proposals.map(renderCard).join('');
+    }
+    document.getElementById('queue-title').textContent =
+      `Pending Proposals (${qData.count})`;
+
+    const tbody = document.getElementById('audit-body');
+    tbody.innerHTML = (aData.events || []).map(e => {
+      let detail = e.detail;
+      try { detail = JSON.stringify(JSON.parse(e.detail), null, 0); } catch(_) {}
+      return `<tr>
+        <td>${fmtTime(e.timestamp)}</td>
+        <td class="event-${e.event_type}">${e.event_type}</td>
+        <td style="font-family:monospace;font-size:0.75rem">${e.proposal_id.slice(0,8)}…</td>
+        <td>${e.actor}</td>
+        <td style="font-family:monospace;font-size:0.75rem;color:#8b949e">${escHtml(detail||'')}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) { toast('Failed to load', 'err'); }
+}
+
+// Token input (injected if APPROVAL_HUB_BEARER_TOKEN is set)
+const tokenRow = document.createElement('div');
+tokenRow.style = 'padding:8px 24px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;gap:8px;font-size:0.8rem;';
+tokenRow.innerHTML = '<label style="color:#8b949e">Bearer Token:</label><input id="token-input" type="password" placeholder="(leave blank if no auth)" style="background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:4px 8px;color:#c9d1d9;font-size:0.8rem;width:260px;" oninput="load()">';
+document.querySelector('#entity-tabs').after(tokenRow);
+
+load();
+setInterval(load, 30000);  // auto-refresh every 30s
+</script>
+</body>
+</html>

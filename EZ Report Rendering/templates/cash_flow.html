@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Cash Flow — {{ entity_display }} | {{ period_from }} to {{ period_to }}{% endblock %}
+
+{% block header_meta %}
+<div>Cash Flow Statement</div>
+<div>{{ entity_display }}</div>
+<div>{{ period_from }} — {{ period_to }}</div>
+<div>Generated: {{ generated_at }}</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="report-title">Cash Flow Statement</h1>
+<p class="report-subtitle">{{ entity_display }} &nbsp;|&nbsp; {{ period_from }} to {{ period_to }}</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Total Cash In</div>
+    <div class="card-value positive">{{ total_cash_in | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Cash Out</div>
+    <div class="card-value negative">{{ total_cash_out | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Net Cash Flow</div>
+    <div class="card-value {% if net_cash_flow >= 0 %}positive{% else %}negative{% endif %}">
+      {{ net_cash_flow | currency }}
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Cash Inflows</div>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      {% for cat, amount in cash_inflows.items() %}
+      <tr><td>{{ cat | title }}</td><td class="num positive">{{ amount | currency }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:var(--ww-muted);font-style:italic">No cash inflows recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total Inflows</td><td class="num">{{ total_cash_in | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">Cash Outflows</div>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      {% for cat, amount in cash_outflows.items() %}
+      <tr><td>{{ cat | title }}</td><td class="num negative">{{ amount | currency }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:var(--ww-muted);font-style:italic">No cash outflows recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total Outflows</td><td class="num">{{ total_cash_out | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <table>
+    <tfoot>
+      <tr>
+        <td style="font-size:13pt">NET CASH FLOW</td>
+        <td class="num" style="font-size:13pt;color:{% if net_cash_flow >= 0 %}var(--ww-green){% else %}var(--ww-red){% endif %}">
+          {{ net_cash_flow | currency }}
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+{% if chart_b64 %}
+<div class="chart-container">
+  <img src="data:image/png;base64,{{ chart_b64 }}" alt="Cash Flow Chart">
+  <div class="chart-caption">Cash In vs. Cash Out — {{ period_from }} to {{ period_to }}</div>
+</div>
+{% endif %}
+
+{% endblock %}

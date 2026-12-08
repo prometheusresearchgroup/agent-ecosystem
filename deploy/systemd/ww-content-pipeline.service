@@ -1,0 +1,17 @@
+[Unit]
+Description=Wiggleworm Content Pipeline (port 8098)
+After=network.target ww-orchestrator.service ww-approval-hub.service
+Wants=ww-orchestrator.service ww-approval-hub.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-content-pipeline
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/ww-content-pipeline.log
+StandardError=append:/var/log/ww-content-pipeline.log
+
+[Install]
+WantedBy=multi-user.target

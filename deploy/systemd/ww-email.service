@@ -1,0 +1,16 @@
+[Unit]
+Description=Wiggleworm Email
+After=network.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-email
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/ww-email.log
+StandardError=append:/var/log/ww-email.log
+
+[Install]
+WantedBy=multi-user.target

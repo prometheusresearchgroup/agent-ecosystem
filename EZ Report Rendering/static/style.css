@@ -1,0 +1,266 @@
+/* Wiggleworm Media — Financial Report Stylesheet */
+
+:root {
+  --ww-blue: #1a3a5c;
+  --ww-accent: #2e7dd1;
+  --ww-light: #f0f4f8;
+  --ww-border: #d0dce8;
+  --ww-text: #1c2a38;
+  --ww-muted: #607080;
+  --ww-green: #2a7a4b;
+  --ww-red: #c0392b;
+  --ww-yellow: #b7860b;
+  --font-main: 'Georgia', serif;
+  --font-mono: 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  color: var(--ww-text);
+  background: #fff;
+  font-size: 11pt;
+  line-height: 1.5;
+}
+
+/* ---- PAGE LAYOUT ---- */
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 50px;
+}
+
+@page {
+  margin: 20mm 18mm;
+}
+
+/* ---- HEADER ---- */
+.report-header {
+  border-bottom: 3px solid var(--ww-blue);
+  padding-bottom: 16px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.report-header .brand {
+  font-size: 18pt;
+  font-weight: bold;
+  color: var(--ww-blue);
+  letter-spacing: 0.5px;
+}
+
+.report-header .brand-sub {
+  font-size: 9pt;
+  color: var(--ww-muted);
+  margin-top: 2px;
+}
+
+.report-header .meta {
+  text-align: right;
+  font-size: 9pt;
+  color: var(--ww-muted);
+}
+
+/* ---- REPORT TITLE ---- */
+.report-title {
+  font-size: 16pt;
+  color: var(--ww-blue);
+  margin-bottom: 6px;
+}
+
+.report-subtitle {
+  font-size: 10pt;
+  color: var(--ww-muted);
+  margin-bottom: 24px;
+}
+
+/* ---- SECTION ---- */
+.section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 12pt;
+  font-weight: bold;
+  color: var(--ww-blue);
+  border-bottom: 1px solid var(--ww-border);
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ---- TABLES ---- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 10pt;
+}
+
+thead th {
+  background: var(--ww-blue);
+  color: #fff;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+thead th.num {
+  text-align: right;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--ww-light);
+}
+
+tbody td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--ww-border);
+}
+
+tbody td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 10pt;
+}
+
+tfoot td {
+  padding: 8px 12px;
+  font-weight: bold;
+  border-top: 2px solid var(--ww-blue);
+  background: var(--ww-light);
+}
+
+tfoot td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+/* ---- SUMMARY CARDS ---- */
+.cards {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1;
+  min-width: 160px;
+  background: var(--ww-light);
+  border: 1px solid var(--ww-border);
+  border-radius: 6px;
+  padding: 14px 18px;
+}
+
+.card-label {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ww-muted);
+  margin-bottom: 6px;
+}
+
+.card-value {
+  font-size: 16pt;
+  font-weight: bold;
+  font-family: var(--font-mono);
+}
+
+.card-value.positive { color: var(--ww-green); }
+.card-value.negative { color: var(--ww-red); }
+.card-value.neutral  { color: var(--ww-blue); }
+
+/* ---- STATUS BADGES ---- */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 8pt;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.badge-green  { background: #d4edda; color: var(--ww-green); }
+.badge-red    { background: #f8d7da; color: var(--ww-red); }
+.badge-yellow { background: #fff3cd; color: var(--ww-yellow); }
+.badge-blue   { background: #cce5ff; color: var(--ww-accent); }
+
+/* ---- CHART CONTAINERS ---- */
+.chart-container {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.chart-container img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--ww-border);
+  border-radius: 4px;
+}
+
+.chart-caption {
+  font-size: 8pt;
+  color: var(--ww-muted);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* ---- FOOTER ---- */
+.report-footer {
+  border-top: 1px solid var(--ww-border);
+  margin-top: 40px;
+  padding-top: 14px;
+  font-size: 8pt;
+  color: var(--ww-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---- APPROVAL NOTICE ---- */
+.approval-notice {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 4px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  font-size: 9pt;
+  color: #6d4c00;
+}
+
+/* ---- PAGE BREAK (PDF) ---- */
+.page-break {
+  page-break-before: always;
+}
+
+/* ---- INTERCOMPANY TABLE ---- */
+.entity-tag {
+  font-size: 8pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: var(--ww-accent);
+}
+
+/* ---- DRAFT WATERMARK ---- */
+.draft-watermark {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  font-size: 80pt;
+  color: rgba(200, 0, 0, 0.08);
+  font-weight: bold;
+  pointer-events: none;
+  z-index: 0;
+  text-transform: uppercase;
+}

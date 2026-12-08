@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Balance Sheet — {{ entity_display }} as of {{ as_of }}{% endblock %}
+
+{% block header_meta %}
+<div>Balance Sheet</div>
+<div>{{ entity_display }}</div>
+<div>As of {{ as_of }}</div>
+<div>Generated: {{ generated_at }}</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="report-title">Balance Sheet</h1>
+<p class="report-subtitle">{{ entity_display }} &nbsp;|&nbsp; As of {{ as_of }}</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Total Assets</div>
+    <div class="card-value neutral">{{ total_assets | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Liabilities</div>
+    <div class="card-value negative">{{ total_liabilities | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Equity</div>
+    <div class="card-value positive">{{ total_equity | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Balanced</div>
+    <div class="card-value">
+      {% if balanced %}
+        <span class="badge badge-green">YES</span>
+      {% else %}
+        <span class="badge badge-red">NO</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Assets</div>
+  <table>
+    <thead><tr><th>Account</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+      {% for name, amount in assets.items() %}
+      <tr><td>{{ name }}</td><td class="num">{{ amount | currency }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:var(--ww-muted);font-style:italic">No asset balances.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total Assets</td><td class="num">{{ total_assets | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">Liabilities</div>
+  <table>
+    <thead><tr><th>Account</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+      {% for name, amount in liabilities.items() %}
+      <tr><td>{{ name }}</td><td class="num">{{ amount | currency }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" style="color:var(--ww-muted);font-style:italic">No liabilities.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total Liabilities</td><td class="num">{{ total_liabilities | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">Equity</div>
+  <table>
+    <thead><tr><th>Account</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+      {% for name, amount in equity.items() %}
+      <tr><td>{{ name }}</td><td class="num">{{ amount | currency }}</td></tr>
+      {% endfor %}
+      <tr>
+        <td>Current Period Net Income</td>
+        <td class="num {% if current_period_net_income >= 0 %}positive{% else %}negative{% endif %}">
+          {{ current_period_net_income | currency }}
+        </td>
+      </tr>
+    </tbody>
+    <tfoot><tr><td>Total Equity</td><td class="num">{{ total_equity | currency }}</td></tr></tfoot>
+  </table>
+</div>
+
+{% if not balanced %}
+<div class="approval-notice" style="border-color:var(--ww-red);background:#fdf0f0;color:var(--ww-red)">
+  &#9888; <strong>Imbalance detected.</strong> Total Assets ({{ total_assets | currency }}) ≠
+  Total Liabilities + Equity ({{ (total_liabilities + total_equity) | currency }}).
+  Review journal entries for missing or duplicate postings.
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,17 @@
+# Wiggleworm Productivity Tools — Cron Jobs
+# Add these to VPS crontab: crontab -e
+
+# Daily at 00:15 UTC: sync trading bot data into market_app.db
+# (runs after trading bot's midnight profit allocation sweep)
+15 0 * * * curl -s -X POST http://localhost:8091/import/trading_bot \
+    -H "Authorization: Bearer $FINANCIAL_BEARER_TOKEN" >> /var/log/ww-fin-sync.log 2>&1
+
+# Monthly on 1st at 08:00 UTC: generate + email master report to Jonathan
+0 8 1 * * curl -s -X GET "http://localhost:8092/render/master?deliver=email&format=pdf" \
+    -H "Authorization: Bearer $EZ_REPORT_BEARER_TOKEN" >> /var/log/ww-reports.log 2>&1
+
+# Weekly Sunday: renew TLS certificate (Let's Encrypt, auto-renews if < 30 days left)
+0 2 * * 0 certbot renew --quiet && systemctl restart stalwart-mail
+
+# Weekly Sunday 3am: prune stale FAISS memories (>90 days old)
+0 3 * * 0 /root/rhetroiluso/Wiggle\ Worm\ Media/Productivity\ Tools/.venv/bin/python -c "from memory.prune import prune_stale; print(prune_stale(max_age_days=90, dry_run=False))" >> /var/log/ww-memory-prune.log 2>&1

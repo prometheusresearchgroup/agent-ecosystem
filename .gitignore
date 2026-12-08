@@ -1,0 +1,30 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+secrets*
+
+# Runtime data (approvals, audits, ledgers, mail, project content)
+data/
+projects/
+exports/
+logs/
+*.db
+*.db-*
+*.sqlite*
+*.log
+Email/stalwart/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Revenue Sharing — {{ period_from }} to {{ period_to }}{% endblock %}
+
+{% block header_meta %}
+<div>Inter-Company Revenue Sharing</div>
+<div>Wiggleworm Media LLC &amp; Subsidiaries</div>
+<div>{{ period_from }} — {{ period_to }}</div>
+<div>Generated: {{ generated_at }}</div>
+{% endblock %}
+
+{% block content %}
+<h1 class="report-title">Inter-Company Revenue Sharing</h1>
+<p class="report-subtitle">Period: {{ period_from }} to {{ period_to }} &nbsp;|&nbsp; Rule: Subsidiaries pay 20% of revenue to WW Media</p>
+
+<div class="approval-notice">
+  &#9888; <strong>DRAFT — Requires Jonathan's Approval.</strong>
+  These are auto-calculated draft invoices. Do not record as paid without explicit approval.
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Total Owed to WW Media</div>
+    <div class="card-value positive">{{ total_owed_to_wiggleworm | currency }}</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Rule</div>
+    <div class="card-value neutral" style="font-size:11pt">20% of subsidiary revenue</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Status</div>
+    <div class="card-value"><span class="badge badge-yellow">DRAFT</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">By Subsidiary</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Entity</th>
+        <th class="num">Total Revenue</th>
+        <th class="num">Share Rate</th>
+        <th class="num">Owed to WW Media</th>
+        <th class="num">Retained</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entity, data in subsidiaries.items() %}
+      <tr>
+        <td><span class="entity-tag">{{ entity }}</span></td>
+        <td class="num">{{ data.total_revenue | currency }}</td>
+        <td class="num">{{ (data.share_rate * 100) | round(0) }}%</td>
+        <td class="num positive">{{ data.amount_owed_to_wiggleworm | currency }}</td>
+        <td class="num">{{ data.retained_by_entity | currency }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>TOTAL</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">{{ total_owed_to_wiggleworm | currency }}</td>
+        <td class="num">—</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="section">
+  <p style="font-size:9pt;color:var(--ww-muted)">
+    To approve and record these invoices, call:<br>
+    <code>POST /intercompany/revenue_sharing/approve?from={{ period_from }}&amp;to={{ period_to }}&amp;approved_by=jonathan</code>
+  </p>
+</div>
+
+{% endblock %}

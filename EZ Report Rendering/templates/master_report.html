@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Monthly Master Report — Wiggleworm Media | {{ report_month }}</title>
+  <link rel="stylesheet" href="{{ css_path }}">
+</head>
+<body>
+
+<!-- ===== COVER PAGE ===== -->
+<div class="page">
+  <div class="report-header">
+    <div>
+      <div class="brand">Wiggleworm Media LLC</div>
+      <div class="brand-sub">& Subsidiaries</div>
+    </div>
+    <div class="meta">
+      <div>Monthly Master Report</div>
+      <div>Generated: {{ generated_at }}</div>
+    </div>
+  </div>
+
+  <div class="approval-notice">
+    &#9888; <strong>Requires Jonathan's Approval</strong> — Confidential. Do not distribute.
+  </div>
+
+  <div style="margin:60px 0;text-align:center">
+    <div style="font-size:28pt;font-weight:bold;color:var(--ww-blue)">MONTHLY MASTER REPORT</div>
+    <div style="font-size:16pt;margin-top:12px;color:var(--ww-muted)">{{ report_month }}</div>
+    <div style="margin-top:40px;font-size:10pt;color:var(--ww-muted)">
+      Covers: Wiggleworm Media LLC &bull; DengJen Entertainment &bull;
+      Lizard Brain &bull; Basement Productions &bull; Market App
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Table of Contents</div>
+    <table>
+      <tbody>
+        <tr><td>1.</td><td>Ecosystem Health Summary</td></tr>
+        <tr><td>2.</td><td>Consolidated P&amp;L</td></tr>
+        <tr><td>3.</td><td>Entity P&amp;L Detail (all 5 entities)</td></tr>
+        <tr><td>4.</td><td>Balance Sheets</td></tr>
+        <tr><td>5.</td><td>Cash Flow Statements</td></tr>
+        <tr><td>6.</td><td>Inter-Company Revenue Sharing</td></tr>
+        <tr><td>7.</td><td>Trading Bot Performance</td></tr>
+        <tr><td>8.</td><td>12-Month Forecast</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="report-footer">
+    <div>Wiggleworm Media LLC — Confidential &amp; Proprietary</div>
+    <div>Master Report — {{ report_month }}</div>
+  </div>
+</div>
+
+<!-- ===== SECTION 1: ECOSYSTEM HEALTH ===== -->
+<div class="page page-break">
+  <div class="report-header">
+    <div><div class="brand">Wiggleworm Media</div></div>
+    <div class="meta"><div>Section 1: Ecosystem Health</div><div>{{ report_month }}</div></div>
+  </div>
+
+  <h1 class="report-title">1. Ecosystem Health Summary</h1>
+  <p class="report-subtitle">{{ period_from }} to {{ period_to }}</p>
+
+  {% if health %}
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Ecosystem Score</div>
+      <div class="card-value {% if health.ecosystem_score >= 75 %}positive{% elif health.ecosystem_score >= 50 %}neutral{% else %}negative{% endif %}">
+        {{ health.ecosystem_score }}/100
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Net Income</div>
+      <div class="card-value {% if health.total_ecosystem_net >= 0 %}positive{% else %}negative{% endif %}">
+        {{ health.total_ecosystem_net | currency }}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Status</div>
+      <div class="card-value">
+        {% if health.status == 'healthy' %}<span class="badge badge-green">HEALTHY</span>
+        {% elif health.status == 'caution' %}<span class="badge badge-yellow">CAUTION</span>
+        {% else %}<span class="badge badge-red">CRITICAL</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if health.flags %}
+  <div class="approval-notice">
+    <strong>Flags Requiring Attention:</strong>
+    <ul style="margin-top:6px;padding-left:18px">
+      {% for f in health.flags %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr><th>Entity</th><th class="num">Revenue</th><th class="num">Expenses</th><th class="num">Net</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for entity, d in health.entities.items() %}
+      <tr>
+        <td><span class="entity-tag">{{ entity }}</span></td>
+        <td class="num">{{ d.revenue | currency }}</td>
+        <td class="num">{{ d.expenses | currency }}</td>
+        <td class="num {% if d.net >= 0 %}positive{% else %}negative{% endif %}">{{ d.net | currency }}</td>
+        <td>
+          {% if d.health == 'green' %}<span class="badge badge-green">OK</span>
+          {% elif d.health == 'yellow' %}<span class="badge badge-yellow">LOW</span>
+          {% else %}<span class="badge badge-red">LOSS</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if ecosystem_chart_b64 %}
+  <div class="chart-container">
+    <img src="data:image/png;base64,{{ ecosystem_chart_b64 }}" alt="Ecosystem P&L">
+    <div class="chart-caption">Entity Net Income Comparison — {{ report_month }}</div>
+  </div>
+  {% endif %}
+
+  <div class="report-footer">
+    <div>Wiggleworm Media LLC — Confidential</div>
+    <div>Section 1 of 8</div>
+  </div>
+</div>
+
+<!-- ===== SECTIONS 2-8: INLINE SUB-REPORTS ===== -->
+{% for section in sections %}
+<div class="page page-break">
+  <div class="report-header">
+    <div><div class="brand">Wiggleworm Media</div></div>
+    <div class="meta">
+      <div>Section {{ section.number }}: {{ section.title }}</div>
+      <div>{{ report_month }}</div>
+    </div>
+  </div>
+
+  {{ section.html | safe }}
+
+  <div class="report-footer">
+    <div>Wiggleworm Media LLC — Confidential</div>
+    <div>Section {{ section.number }} of 8</div>
+  </div>
+</div>
+{% endfor %}
+
+</body>
+</html>

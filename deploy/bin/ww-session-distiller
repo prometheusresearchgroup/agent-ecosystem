@@ -1,0 +1,5 @@
+#!/bin/bash
+# Wiggleworm Session Distiller — converts JSONL transcripts to daily context logs.
+# Usage: ww-session-distiller [--date YYYY-MM-DD] [--all] [--status] [--no-cortex]
+"/root/rhetroiluso/Wiggle Worm Media/Productivity Tools/.venv/bin/python3" \
+  "/root/rhetroiluso/Wiggle Worm Media/Productivity Tools/session_distiller.py" "$@"

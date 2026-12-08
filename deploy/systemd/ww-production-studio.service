@@ -1,0 +1,16 @@
+[Unit]
+Description=Wiggleworm Production Studio
+After=network.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-production-studio
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/ww-production-studio.log
+StandardError=append:/var/log/ww-production-studio.log
+
+[Install]
+WantedBy=multi-user.target

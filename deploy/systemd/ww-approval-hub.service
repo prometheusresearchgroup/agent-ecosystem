@@ -1,0 +1,16 @@
+[Unit]
+Description=Wiggleworm Approval Hub
+After=network.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/ww-productivity.env
+ExecStart=/usr/local/wiggleworm/bin/ww-approval-hub
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/ww-approval-hub.log
+StandardError=append:/var/log/ww-approval-hub.log
+
+[Install]
+WantedBy=multi-user.target

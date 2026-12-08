@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiggleworm Hub</title>
+<link rel="stylesheet" href="/static/retro.css">
+</head>
+<body>
+
+<header id="top-bar">
+  <h1>WIGGLEWORM HUB</h1>
+  <div id="health-indicator">HEALTH: <span id="health-count">?/?</span></div>
+  <div id="token-area">
+    <label>TOKEN:</label>
+    <input type="password" id="hub-token" placeholder="bearer token" oninput="Hub.setToken(this.value)">
+  </div>
+</header>
+
+<div id="app">
+  <nav id="sidebar"></nav>
+  <main id="content">
+    <div class="loading">INITIALIZING</div>
+  </main>
+</div>
+
+<footer id="claude-bar">
+  <div id="claude-messages"></div>
+  <div id="claude-input-row">
+    <span class="prompt">&gt;</span>
+    <input type="text" id="claude-input" placeholder="Ask Claude...">
+    <button id="claude-send">SEND</button>
+  </div>
+</footer>
+
+<div id="toast"></div>
+<script src="/static/hub.js"></script>
+</body>
+</html>

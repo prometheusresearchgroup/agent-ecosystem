@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIA Intel — Live Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d;
+  --text: #c9d1d9; --accent: #e94560; --accent2: #0f3460;
+  --green: #32CD32; --gold: #FFD700; --red: #DC143C;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; }
+
+/* Header */
+.header { background: var(--accent2); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent); }
+.header h1 { color: var(--accent); font-size: 1.2em; letter-spacing: 2px; }
+.header .status { font-size: 0.8em; color: #888; }
+.header .status .live { color: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* Stats Bar */
+.stats-bar { display: flex; gap: 0; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.stat { padding: 8px 16px; border-right: 1px solid var(--border); text-align: center; flex: 1; min-width: 100px; }
+.stat .val { font-size: 1.4em; font-weight: bold; color: var(--accent); }
+.stat .label { font-size: 0.7em; color: #888; text-transform: uppercase; }
+
+/* Alerts */
+.alerts { background: #2d1b1b; border-bottom: 1px solid var(--accent); padding: 6px 20px; font-size: 0.8em; display: none; }
+.alerts.active { display: block; }
+.alerts span { color: var(--accent); margin-right: 10px; }
+
+/* Main Layout */
+.main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 55vh auto; height: calc(100vh - 120px); }
+#map { grid-column: 1; grid-row: 1; }
+#graph { grid-column: 2; grid-row: 1; background: var(--surface); border-left: 1px solid var(--border); }
+.bottom { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); overflow: hidden; }
+
+/* Source Grid */
+.source-grid { padding: 10px; overflow-y: auto; max-height: 250px; }
+.source-grid h3 { color: var(--accent); font-size: 0.85em; margin-bottom: 8px; }
+.source-item { display: flex; justify-content: space-between; padding: 3px 6px; font-size: 0.75em; border-bottom: 1px solid var(--border); }
+.source-item .name { flex: 1; }
+.source-item .score { color: var(--gold); width: 40px; text-align: right; }
+.source-item .count { color: #888; width: 50px; text-align: right; }
+.source-item.error .name { color: var(--red); }
+
+/* Event Timeline */
+.timeline { padding: 10px; overflow-y: auto; max-height: 250px; }
+.timeline h3 { color: var(--accent); font-size: 0.85em; margin-bottom: 8px; }
+.event-item { padding: 4px 6px; font-size: 0.75em; border-left: 3px solid var(--border); margin-bottom: 4px; padding-left: 10px; }
+.event-item .cat { font-size: 0.7em; color: #888; text-transform: uppercase; }
+
+/* Category colors */
+.cat-financial { border-color: #FFD700; } .cat-political { border-color: #4169E1; }
+.cat-military { border-color: #DC143C; } .cat-social { border-color: #32CD32; }
+.cat-technological { border-color: #00CED1; } .cat-environmental { border-color: #8B4513; }
+.cat-health { border-color: #9370DB; }
+
+/* Legend */
+.map-legend { position: absolute; bottom: 30px; left: 10px; background: rgba(22,33,62,0.9); padding: 8px 12px; border-radius: 4px; z-index: 1000; font-size: 0.7em; }
+.map-legend div { margin: 2px 0; }
+.map-legend span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+/* Graph tooltip */
+.graph-tooltip { position: absolute; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; font-size: 0.75em; border-radius: 4px; pointer-events: none; z-index: 1001; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>BASEMENT PRODUCTIONS — CIA INTELLIGENCE DASHBOARD</h1>
+  <div class="status"><span class="live">LIVE</span> | <span id="timestamp">Loading...</span></div>
+</div>
+
+<div class="stats-bar" id="stats-bar"></div>
+<div class="alerts" id="alerts"><span>PROPAGANDA ALERT:</span> <span id="alert-text"></span></div>
+
+<div class="main">
+  <div id="map"></div>
+  <div id="graph"><svg id="graph-svg" width="100%" height="100%"></svg></div>
+  <div class="bottom">
+    <div class="source-grid" id="source-grid"><h3>SOURCE HEALTH</h3></div>
+    <div class="timeline" id="timeline"><h3>EVENT FEED</h3></div>
+  </div>
+</div>
+
+<script>
+const COLORS = {
+  financial: '#FFD700', political: '#4169E1', military: '#DC143C',
+  social: '#32CD32', technological: '#00CED1', environmental: '#8B4513', health: '#9370DB'
+};
+const API = '';
+
+// ── Map Setup ──────────────────────────────────────────────────────────────
+const map = L.map('map', {zoomControl: true}).setView([20, 0], 2);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OSM &copy; CARTO', maxZoom: 19
+}).addTo(map);
+
+const legendDiv = document.createElement('div');
+legendDiv.className = 'map-legend';
+legendDiv.innerHTML = Object.entries(COLORS).map(([k,v]) =>
+  `<div><span style="background:${v}"></span>${k}</div>`
+).join('');
+document.getElementById('map').appendChild(legendDiv);
+
+let markers = L.layerGroup().addTo(map);
+let lines = L.layerGroup().addTo(map);
+
+function updateMap(data) {
+  markers.clearLayers();
+  lines.clearLayers();
+
+  const coords = {};
+  (data.map_events || []).forEach(e => {
+    if (e.lat == null) return;
+    coords[e.id] = [e.lat, e.lon];
+    const color = COLORS[e.category] || '#999';
+    const radius = Math.min(12, 4 + (e.article_count || 1));
+    const popup = `<b>${e.summary}</b><br>${e.category} | ${e.source_count} sources | ${(e.confidence*100).toFixed(0)}%`;
+    L.circleMarker([e.lat, e.lon], {
+      radius, fillColor: color, color: '#333', weight: 1, fillOpacity: 0.8
+    }).bindPopup(popup).addTo(markers);
+  });
+
+  (data.graph?.edges || []).forEach(edge => {
+    const a = coords[edge.source], b = coords[edge.target];
+    if (a && b) {
+      L.polyline([a, b], {
+        color: '#ff6600', weight: Math.max(1, edge.confidence * 4),
+        opacity: Math.max(0.3, edge.confidence), dashArray: '5,5'
+      }).addTo(lines);
+    }
+  });
+}
+
+// ── D3 Correlation Graph ──────────────────────────────────────────────────
+const graphSvg = d3.select('#graph-svg');
+let simulation;
+
+function updateGraph(data) {
+  const nodes = data.graph?.nodes || [];
+  const edges = data.graph?.edges || [];
+  if (!nodes.length) {
+    graphSvg.selectAll('*').remove();
+    graphSvg.append('text').attr('x', '50%').attr('y', '50%')
+      .attr('text-anchor', 'middle').attr('fill', '#555').attr('font-size', '14px')
+      .text('No correlations yet — run analysis to discover connections');
+    return;
+  }
+
+  const width = document.getElementById('graph').clientWidth;
+  const height = document.getElementById('graph').clientHeight;
+  graphSvg.selectAll('*').remove();
+
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+  const validEdges = edges.filter(e => nodeMap[e.source] && nodeMap[e.target]);
+
+  simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(validEdges).id(d => d.id).distance(80))
+    .force('charge', d3.forceManyBody().strength(-60))
+    .force('center', d3.forceCenter(width/2, height/2))
+    .force('collision', d3.forceCollide(20));
+
+  const link = graphSvg.append('g').selectAll('line').data(validEdges).enter().append('line')
+    .attr('stroke', '#ff6600').attr('stroke-width', d => Math.max(1, d.confidence * 3))
+    .attr('stroke-opacity', d => Math.max(0.3, d.confidence)).attr('stroke-dasharray', '4,2');
+
+  const node = graphSvg.append('g').selectAll('circle').data(nodes).enter().append('circle')
+    .attr('r', 6).attr('fill', d => COLORS[d.category] || '#999')
+    .attr('stroke', '#333').attr('stroke-width', 1)
+    .call(d3.drag().on('start', dragStart).on('drag', dragging).on('end', dragEnd));
+
+  const label = graphSvg.append('g').selectAll('text').data(nodes).enter().append('text')
+    .text(d => d.label).attr('font-size', '8px').attr('fill', '#888')
+    .attr('dx', 10).attr('dy', 3);
+
+  simulation.on('tick', () => {
+    link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+        .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+    node.attr('cx', d => d.x).attr('cy', d => d.y);
+    label.attr('x', d => d.x).attr('y', d => d.y);
+  });
+
+  function dragStart(event, d) { if (!event.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; }
+  function dragging(event, d) { d.fx = event.x; d.fy = event.y; }
+  function dragEnd(event, d) { if (!event.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }
+}
+
+// ── Stats Bar ─────────────────────────────────────────────────────────────
+function updateStats(stats) {
+  const bar = document.getElementById('stats-bar');
+  const items = [
+    {val: stats.active_articles, label: 'Articles'},
+    {val: stats.total_events, label: 'Events'},
+    {val: stats.total_correlations, label: 'Correlations'},
+    {val: stats.dismissed, label: 'Dismissed'},
+    {val: stats.active_sources, label: 'Sources'},
+    {val: stats.recent_24h, label: 'Last 24h'},
+    {val: stats.propaganda_flagged, label: 'Propaganda'},
+    {val: stats.coordinated_flagged, label: 'Coordinated'},
+  ];
+  bar.innerHTML = items.map(i =>
+    `<div class="stat"><div class="val">${i.val}</div><div class="label">${i.label}</div></div>`
+  ).join('');
+
+  // Alerts
+  const alerts = document.getElementById('alerts');
+  if (stats.propaganda_flagged > 0 || stats.coordinated_flagged > 0) {
+    alerts.classList.add('active');
+    document.getElementById('alert-text').textContent =
+      `${stats.propaganda_flagged} propaganda events, ${stats.coordinated_flagged} coordinated messaging detected`;
+  } else {
+    alerts.classList.remove('active');
+  }
+}
+
+// ── Source Grid ────────────────────────────────────────────────────────────
+function updateSources(sourceList) {
+  const grid = document.getElementById('source-grid');
+  grid.innerHTML = '<h3>SOURCE HEALTH</h3>';
+  (sourceList || []).forEach(s => {
+    const cls = s.last_error ? 'source-item error' : 'source-item';
+    grid.innerHTML += `<div class="${cls}">
+      <span class="name">${s.name}</span>
+      <span class="score">${s.reliability_score}</span>
+      <span class="count">${s.article_count} art</span>
+    </div>`;
+  });
+}
+
+// ── Event Timeline ────────────────────────────────────────────────────────
+function updateTimeline(evts) {
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '<h3>EVENT FEED</h3>';
+  (evts || []).slice(0, 30).forEach(e => {
+    tl.innerHTML += `<div class="event-item cat-${e.category}">
+      <div class="cat">${e.category} | ${e.source_count} sources | ${(e.confidence*100).toFixed(0)}%</div>
+      <div>${e.summary}</div>
+    </div>`;
+  });
+}
+
+// ── Fetch + Refresh ───────────────────────────────────────────────────────
+async function refresh() {
+  try {
+    const res = await fetch(API + '/dashboard/data');
+    const data = await res.json();
+
+    document.getElementById('timestamp').textContent = new Date(data.timestamp).toLocaleString();
+    updateStats(data.stats);
+    updateMap(data);
+    updateGraph(data);
+    updateSources(data.sources);
+    updateTimeline(data.map_events);
+  } catch (err) {
+    console.error('Dashboard refresh error:', err);
+  }
+}
+
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>
